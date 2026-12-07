@@ -63,9 +63,9 @@
     let p = e, b = null; for (let i = 0; i < 5 && p && !b; i++) { p = p.parentElement; b = p && p.querySelector('.fake_inputbox'); }
     return b && vis(b) ? b : null;
   }
-  function thField(root, label, n) {   // 표 모양 입력 화면: th(이름) 옆 td의 n번째 칸
-    const th = [...root.querySelectorAll('th')].find(x => vis(x) && N(x.innerText.replace(/참조항목|필수입력/g, '')) === N(label)); if (!th) return null;
-    const td = th.nextElementSibling; if (!td) return th;
+  function thField(root, label, n, k) {   // 표 모양 입력 화면: th(이름) 옆 td의 n번째 칸
+    const th = [...root.querySelectorAll('th')].filter(x => vis(x) && N(x.innerText.replace(/참조항목|필수입력|필수/g, '')) === N(label))[k || 0]; if (!th) return null;
+    const td = th.nextElementSibling; if (!td) return th; if (n === 'all') return td;   // 칸 여러 개를 한꺼번에 표시(전화번호 세 칸 등)
     const bs = [...td.querySelectorAll('.fake_inputbox,input:not([type=hidden])')].filter(vis);
     return bs[n || 0] || td;
   }
@@ -78,7 +78,7 @@
     if (t.dlg != null) {
       const ds = tops().filter(d => t.dlg === true || N(d.innerText).includes(N(t.dlg))); const d = ds[ds.length - 1]; if (!d) return null;
       if (t.btn) return btnIn(d, t.btn, true);
-      if (t.th) return thField(d, t.th, t.n);
+      if (t.th) return thField(d, t.th, t.n, t.k);
       return d.querySelector('.dialog_content') || d;
     }
     if (t.row != null) {
@@ -88,7 +88,7 @@
     }
     if (t.btn) return btnIn(document, t.btn, false, true);
     if (t.field) return headField(t.field);
-    if (t.th) return thField(document, t.th, t.n);
+    if (t.th) return thField(document, t.th, t.n, t.k);
     if (t.ph) return [...document.querySelectorAll('input')].find(i => vis(i) && (i.placeholder || '').startsWith(t.ph)) || null;
     if (t.menu) { const a = document.querySelector('a.text_link#' + CSS.escape(t.menu)); return a && vis(a) ? a : null; }
     if (t.cat) { const a = document.querySelector('.left_menu #' + CSS.escape(t.cat)); return a && vis(a) ? (a.closest('li') || a) : null; }
