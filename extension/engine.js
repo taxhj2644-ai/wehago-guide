@@ -452,15 +452,16 @@
     if (rect) { lastRect = rect; lastKey = key; } else if (!tg) lastKey = key;
     spot(rect, false, String(run.i + 1)); avoid(s.avoid);
     let live = null;
-    if (loc && loc.el) {
+    if (loc && loc.el && (s.ex || s.done)) {   // 0.4.1: 보기만 하는 단계([다음]만 누르는 단계)에는 커서 안내를 띄우지 않음
       const t = loc.el, fieldish = x => !!x && x.nodeType === 1 && (x.matches('input,textarea,.fake_inputbox') || x.getAttribute('contenteditable') === 'true');
       const box = fieldish(t) ? t : (t.querySelector && t.querySelector('input:not([type=hidden]),.fake_inputbox'));
       if (box) {
         const act = document.activeElement;
-        const same = act && (act === box || box.contains(act) || act.contains(box) || (act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));
+        const same = act && (act === box || box.contains(act) || act.contains(box) || (!/^(INPUT|TEXTAREA)$/.test(box.tagName) && act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));   // 0.4.1: 입력칸끼리는 td로 비교하지 않음(위하고 창은 큰 td 안에 칸이 여럿이라 다른 칸을 같은 칸으로 봄)
         const v = (box.tagName === 'INPUT' || box.tagName === 'TEXTAREA' ? box.value : boxText(box)).replace(/_/g, '').replace(/(\d{6}-?)\d{7}/, '$1*******').trim();
         const ph = box.placeholder || ((box.querySelector && box.querySelector('.placeholder')) || {}).textContent || '';
-        if (fieldish(act) && !same && !host.contains(act)) live = { c: 'bad', t: '지금 커서는 다른 칸에 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
+        if (fieldish(act) && !same && !host.contains(act) && age < 5000) live = { c: 'nf', t: '다음은 주황 테두리(' + (run.i + 1) + '번) 칸입니다. 그 칸을 눌러 주세요.' };   // 0.4.1: 막 넘어왔을 때는 부드럽게
+        else if (fieldish(act) && !same && !host.contains(act)) live = { c: 'bad', t:'지금 커서는 다른 칸에 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
         else if (v && v !== ph.trim() && !/^[-\s]*$/.test(v)) live = { c: ok ? 'ok' : 'nf', t: '지금 들어간 값: ' + v };
         else live = { c: 'nf', t: same ? '이 칸에 커서가 있습니다. 이제 치면 됩니다.' : '아직 비어 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
       }
