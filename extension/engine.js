@@ -26,7 +26,7 @@
   let prog = {};                                      // 끝낸 안내 { guideId: 시각 }
   let C = ctx();
   const ev = { click: '', enter: '' };                // 이 단계에서 사람이 한 것(단계 열쇠)
-  let coverAt = 0, sawFalse = '', advancing = '', scrolled = '', cardKey = '', cardPos = null, panelOpen = false, listOpen = false, minimized = false, query = '';
+  let coverAt = 0, noDlgAt = 0,sawFalse = '', advancing = '', scrolled = '', cardKey = '', cardPos = null, panelOpen = false, listOpen = false, minimized = false, query = '';
 
   function ctx() {
     const href = location.href;
@@ -79,7 +79,13 @@
       const ds = tops().filter(d => t.dlg === true || N(d.innerText).includes(N(t.dlg))); const d = ds[ds.length - 1]; if (!d) return null;
       if (t.btn) return btnIn(d, t.btn, true);
       if (t.th) return thField(d, t.th, t.n, t.k);
-      return d.querySelector('.dialog_content') || d;
+      const c = d.querySelector('.dialog_content') || d, cr = c.getBoundingClientRect();
+      if (cr.width > innerWidth * 0.9 && cr.height > innerHeight * 0.9) {   // 0.4.1: 화면 전체를 덮는 겉껍데기(확인 창 등)면 가운데 실제 창 상자를 짚음
+        let best = null, ba = 0;
+        for (const x of c.querySelectorAll('div')) { const r = x.getBoundingClientRect(), a = r.width * r.height; if (r.width > 200 && r.height > 80 && r.width < innerWidth * 0.9 && r.height < innerHeight * 0.9 && a > ba && vis(x)) { best = x; ba = a; } }
+        if (best) return best;
+      }
+      return c;
     }
     if (t.row != null) {
       const name = t.row === '$practice' ? S.practiceName : t.row;
@@ -124,7 +130,7 @@
     if (c.has) return !!locate(c.has);
     if (c.no) return age > 1200 && !locate(c.no);
     if (c.dlg) return tops().some(d => N(d.innerText).includes(N(c.dlg)));
-    if (c.noDlg) return age > 4000 && tops().length === 0;   // 0.4.1: 화면을 연 뒤 알림 창이 늦게 뜰 때가 있어 4초 기다림
+    if (c.noDlg) { if (tops().length) { noDlgAt = 0; return false; } if (!noDlgAt) noDlgAt = Date.now(); return age > 4000 && Date.now() - noDlgAt > 2500; }   // 0.4.1: 창이 차례로 뜰 때 사이 틈에 넘어가지 않게, 창 없는 상태가 2.5초 이어져야 함   // 0.4.1: 화면을 연 뒤 알림 창이 늦게 뜰 때가 있어 4초 기다림
     if (c.yearIs) return !!C.year && C.year === (c.yearIs === 'now' ? String(new Date().getFullYear()) : String(c.yearIs));
     if (c.thText) { const root = c.thText.dlg ? tops().filter(d => N(d.innerText).includes(N(c.thText.dlg))).pop() : document; if (!root) return false; const t = boxText(thField(root, c.thText.th, c.thText.n)); return new RegExp(c.thText.re).test(t); }
     if (c.fieldText) { const t = boxText(headField(c.fieldText.field)); return new RegExp(c.fieldText.re).test(t); }
@@ -262,7 +268,7 @@
   function toast(msg, ms) { tst.textContent = msg; tst.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { tst.style.display = 'none'; }, ms || 3500); }
   // '[조회]'는 단추 모양으로, 줄바꿈은 그대로
   const KEYS = /^(Enter|Tab|Shift\+Tab|F2|F3|F4|Esc|Space|↓|↑|←|→)$/;
-  function fillDate(s) { const d = new Date(), p = n => String(n).padStart(2, '0'); return String(s).replace(/\{Y\}/g, d.getFullYear()).replace(/\{M\}/g, p(d.getMonth() + 1)).replace(/\{D\}/g, p(d.getDate())); }
+  function fillDate(s) { const d = new Date(), p = n => String(n).padStart(2, '0'); return String(s).replace(/\{Y\}/g, d.getFullYear()).replace(/\{M\}/g, p(d.getMonth() + 1)).replace(/\{D\}/g, p(d.getDate())).replace(/\{L\}/g, p(new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate())); }   // {L}: 이번 달 말일
   function exBox(ex) {
     const box = el('div', 'ex'); box.appendChild(el('div', 'lb', '이렇게 치세요'));
     const [seq, ...notes] = fillDate(ex).split('\n');
@@ -456,7 +462,8 @@
     let rect = loc ? loc.rect : null, covered = false;
     if (rect && loc.el && loc.el.nodeType === 1) {   // 0.4.1: 다른 창(알림 · 소식 창 등)이 그 칸을 가리고 있으면 테두리를 그 창 위에 그리지 않고 먼저 닫으라고 알림
       const hit = document.elementFromPoint(rect.x + rect.w / 2, rect.y + rect.h / 2);
-      if (hit && hit !== host && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0)) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
+      const dlgBlock = !tg.dlg && tops().length && !inDlg(loc.el);   // 알림 창이 떠 있는데 표시할 곳이 그 창 밖이면 먼저 창을 닫아야 함
+      if (dlgBlock || (hit && hit !== host && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0))) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
       if (covered) rect = null;
     } else if (rect && tg && !tg.dlg && tops().length && !(loc.el && loc.el.nodeType === 1 && inDlg(loc.el))) {   // 0.4.1: 표 칸(그리드)처럼 요소가 없는 표시도, 알림 창이 떠 있으면 먼저 닫으라고
       if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; if (covered) rect = null;
