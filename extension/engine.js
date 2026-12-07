@@ -133,6 +133,17 @@
   }
 
   // ------------------------------------------------------------ 저장소
+  let sideAt = 0, lastCmd = 0, lastView = '';
+  const sideOpen = () => Date.now() - sideAt < 6000;
+  function doCmd(c) {
+    if (c.a === 'go') { if (run) go(Number(c.i), true); }
+    else if (c.a === 'next') { if (run) go(run.i + 1, false); }
+    else if (c.a === 'prev') { if (run) go(run.i - 1, true); }
+    else if (c.a === 'stop') setRun(null);
+    else if (c.a === 'here') { if (run) start(run.guide, run.mode); }
+    else if (c.a === 'course') { const id = COURSE.find(x => !prog[x]); if (id) start(id, 'practice'); else setRun(null); }
+    else if ((c.a === 'help' || c.a === 'practice') && c.id) start(c.id, c.a);
+  }
   async function load() {
     const o = await st.get(['wgSettings', 'wgRun', 'wgProg']);
     S = Object.assign(S, o.wgSettings || {}); run = o.wgRun || null; prog = o.wgProg || {};
@@ -142,6 +153,8 @@
     if (ch.wgRun) { run = ch.wgRun.newValue || null; advancing = ''; }
     if (ch.wgSettings) S = Object.assign({ practiceName: '튜토리얼', fab: true }, ch.wgSettings.newValue || {});
     if (ch.wgProg) prog = ch.wgProg.newValue || {};
+    if (ch.wgSide) sideAt = ch.wgSide.newValue || 0;
+    if (ch.wgCmd && ch.wgCmd.newValue && ch.wgCmd.newValue.t !== lastCmd) { lastCmd = ch.wgCmd.newValue.t; if (document.visibilityState === 'visible' || !document.hasFocus || true) doCmd(ch.wgCmd.newValue); }
     tick(); if (panelOpen) renderPanel();
   });
   const setRun = r => r ? st.set({ wgRun: r }) : st.remove('wgRun');
@@ -305,7 +318,15 @@
     px(card, Math.min(Math.max(8, x), Math.max(8, W - cw - 8)), Math.min(Math.max(8, y), Math.max(8, H - ch - 8)));
   }
   // 카드 내용은 단계가 바뀔 때만 다시 만든다(매번 만들면 단추가 안 눌림)
+  function sendView(m) {
+    if (document.visibilityState !== 'visible') return;
+    const v = m ? { kind: m.kind, gtitle: m.gtitle, mode: m.mode, n: m.n, total: m.total, i: m.i, title: m.title, ex: m.ex ? fillDate(m.ex) : '', text: fillDate(m.text || ''), warn: m.warn || '', status: m.status || '', auto: !!m.auto, live: m.live || null, found: !!m.found, nextId: m.nextId || '', nextTitle: m.nextTitle || '', steps: m.steps ? m.steps.map(s => s.title) : null } : null;
+    const j = JSON.stringify(v); if (j === lastView) return; lastView = j;
+    st.set({ wgView: v ? Object.assign(v, { site: C.site, code: C.code, at: Date.now() }) : { idle: true, site: C.site, code: C.code, at: Date.now() } });
+  }
   function showCard(m, rect) {
+    sendView(m);
+    if (m && sideOpen()) { card.style.display = 'none'; cardKey = ''; fab.style.right = ''; pn.style.right = ''; return; }
     if (!m) { card.style.display = 'none'; cardKey = ''; fab.style.right = ''; pn.style.right = ''; return; }
     const key = [m.kind, m.key, m.found, minimized, m.mode].join('|');
     if (key !== cardKey) {

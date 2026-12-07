@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="ko"><head><meta charset="utf-8"><title>위하고 길잡이</title>
+<style>
+  *{box-sizing:border-box} body{margin:0;font-family:"Malgun Gothic","맑은 고딕",sans-serif;font-size:13px;line-height:1.55;color:#0f172a;background:#fff}
+  .hd{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:6px;padding:9px 11px;background:#0f766e;color:#fff}
+  .hd b{flex:1;font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .hd span{font-size:12px;opacity:.9}
+  .hd button{all:unset;cursor:pointer;font-size:12px;padding:2px 8px;border:1px solid rgba(255,255,255,.5);border-radius:6px}
+  .bd{padding:12px 13px 4px} .tt{font-size:15px;font-weight:700;margin-bottom:7px}
+  .tx{white-space:pre-wrap;word-break:keep-all} .tx b,.wn b,.nt b{background:#e2e8f0;border-radius:4px;padding:0 5px}
+  .ex{margin:2px 0 10px;padding:9px 10px;background:#ecfdf5;border:2px solid #10b981;border-radius:9px}
+  .ex .lb{font-size:12px;font-weight:700;color:#047857;margin-bottom:5px} .ex .sq{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+  .ex .v{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:17px;font-weight:700;background:#fff;border:1.5px solid #059669;border-radius:6px;padding:1px 8px}
+  .ex .k{font-size:12px;font-weight:700;background:#334155;color:#fff;border-radius:5px;padding:2px 7px;box-shadow:0 2px 0 #0f172a}
+  .ex .bt{font-size:12.5px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:1px 7px}
+  .ex .i{font-size:12.5px;color:#334155} .ex .ar{color:#059669;font-weight:700} .ex .nt{margin-top:6px;font-size:12px;color:#475569;white-space:pre-wrap}
+  .live{margin:8px 0 2px;padding:7px 10px;border-radius:7px;font-size:13px;white-space:pre-wrap}
+  .live.ok{background:#dcfce7;color:#166534} .live.bad{background:#fef3c7;color:#92400e;font-weight:700} .live.nf{background:#f1f5f9;color:#334155}
+  .wn{margin-top:8px;padding:7px 9px;background:#fef2f2;border:1px solid #fecaca;border-radius:7px;white-space:pre-wrap} .wn::before{content:"주의  ";font-weight:700;color:#b91c1c}
+  .stt{margin:8px 0 2px;font-size:11.5px;color:#64748b}
+  .ft{display:flex;gap:6px;justify-content:flex-end;padding:8px 13px 11px;border-bottom:1px solid #e2e8f0}
+  button.b{cursor:pointer;font:inherit;padding:5px 12px;border:1px solid #cbd5e1;border-radius:7px;background:#fff} button.b.pri{background:#0f766e;color:#fff;border-color:#0f766e} button.b:disabled{opacity:.4;cursor:default}
+  .lsh{padding:9px 13px 2px;font-size:11.5px;font-weight:700;color:#0f766e}
+  .ls div{padding:5px 13px;cursor:pointer;display:flex;gap:7px} .ls div:hover{background:#f1f5f9} .ls div.on{background:#ccfbf1;font-weight:700} .ls div.dn{color:#94a3b8}
+  .ls div i{font-style:normal;min-width:18px;text-align:right;color:#64748b}
+  .it{margin:6px 10px;padding:8px 10px;border:1px solid #e2e8f0;border-radius:9px} .it .n{font-weight:700} .it .s{color:#475569;font-size:12px;margin:2px 0 6px} .it .a{display:flex;gap:6px}
+  .sec{padding:9px 12px 2px;font-size:11.5px;font-weight:700;color:#0f766e} .note{padding:10px 13px;color:#64748b;font-size:12px}
+  input.q{width:calc(100% - 24px);margin:10px 12px 2px;padding:7px 9px;border:1px solid #cbd5e1;border-radius:8px;font:inherit}
+</style></head>
+<body><div id="app"></div>
+<script src="guides.js"></script><script src="sidebar.js"></script></body></html>
