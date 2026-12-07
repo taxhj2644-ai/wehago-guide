@@ -26,7 +26,7 @@
   let prog = {};                                      // 끝낸 안내 { guideId: 시각 }
   let C = ctx();
   const ev = { click: '', enter: '' };                // 이 단계에서 사람이 한 것(단계 열쇠)
-  let sawFalse = '', advancing = '', scrolled = '', cardKey = '', cardPos = null, panelOpen = false, listOpen = false, minimized = false, query = '';
+  let coverAt = 0, sawFalse = '', advancing = '', scrolled = '', cardKey = '', cardPos = null, panelOpen = false, listOpen = false, minimized = false, query = '';
 
   function ctx() {
     const href = location.href;
@@ -448,7 +448,12 @@
     }
     const tg = (run.mode === 'practice' && s.ptarget) || s.target, loc = tg ? locate(tg) : null;
     if (loc && loc.el && scrolled !== key) { scrolled = key; const r = loc.rect; if (r.y < 0 || r.y + r.h > innerHeight || r.x < 0 || r.x + r.w > innerWidth) { try { loc.el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { } } }
-    const rect = loc ? loc.rect : null;
+    let rect = loc ? loc.rect : null, covered = false;
+    if (rect && loc.el && loc.el.nodeType === 1) {   // 0.4.1: 다른 창(알림 · 소식 창 등)이 그 칸을 가리고 있으면 테두리를 그 창 위에 그리지 않고 먼저 닫으라고 알림
+      const hit = document.elementFromPoint(rect.x + rect.w / 2, rect.y + rect.h / 2);
+      if (hit && hit !== host && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0)) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
+      if (covered) rect = null;
+    } else coverAt = 0;
     if (rect) { lastRect = rect; lastKey = key; } else if (!tg) lastKey = key;
     spot(rect, false, String(run.i + 1)); avoid(s.avoid);
     let live = null;
@@ -466,7 +471,7 @@
         else live = { c: 'nf', t: same ? '이 칸에 커서가 있습니다. 이제 치면 됩니다.' : '아직 비어 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
       }
     }
-    const status = tg && !rect ? (age > 2500 ? (s.miss || "표시할 곳이 아직 화면에 보이지 않습니다. 설명대로 해 보거나 아래 '다음'을 눌러 주세요.") : '화면에서 찾는 중…') : s.done ? '하고 나면 저절로 다음으로 넘어갑니다.' : "다 했으면 아래 '다음'을 눌러 주세요.";
+    const status = covered ? '다른 창이 표시할 곳을 가리고 있습니다. 먼저 그 창을 닫아 주세요(보통 아래쪽 [닫기]나 오른쪽 위 ✕).' : tg && !rect ? (age > 2500 ? (s.miss || "표시할 곳이 아직 화면에 보이지 않습니다. 설명대로 해 보거나 아래 '다음'을 눌러 주세요.") : '화면에서 찾는 중…') : s.done ? '하고 나면 저절로 다음으로 넘어갑니다.' : "다 했으면 아래 '다음'을 눌러 주세요.";
     showCard(Object.assign(base, { kind: 'step', found: !!rect, title: s.title, text: (run.mode === 'practice' && s.ptext) || s.text, ex: run.mode === 'practice' ? s.ex : '', warn: s.warn, status, auto: !!s.done, live }), rect);
   }
 
