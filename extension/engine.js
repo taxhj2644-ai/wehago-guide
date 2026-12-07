@@ -128,7 +128,7 @@
     if (c.click) return ev.click === key;
     if (c.enter) return ev.enter === key;
     if (c.has) return !!locate(c.has);
-    if (c.focus) { const l = locate(c.focus), a = document.activeElement; return !!(l && l.el && a && (l.el === a || (l.el.contains && l.el.contains(a)))); }   // 0.4.1: 커서가 그 칸으로 옮겨 갔으면(앞 칸을 다 친 것)
+    if (c.focus) { const l = locate(c.focus), a = document.activeElement; const w = x => x && x.closest && x.closest('.LS_saoinput,.item_component'); return !!(l && l.el && a && (l.el === a || (l.el.contains && l.el.contains(a)) || (w(l.el) && w(l.el) === w(a)))); }   // 고르기 칸은 보이는 칸과 숨은 입력칸이 따로 있음   // 0.4.1: 커서가 그 칸으로 옮겨 갔으면(앞 칸을 다 친 것)
     if (c.no) return age > 1200 && !locate(c.no);
     if (c.dlg) return tops().some(d => N(d.innerText).includes(N(c.dlg)));
     if (c.noDlg) { if (tops().length) { noDlgAt = 0; return false; } if (!noDlgAt) noDlgAt = Date.now(); return age > 4000 && Date.now() - noDlgAt > 2500; }   // 0.4.1: 창이 차례로 뜰 때 사이 틈에 넘어가지 않게, 창 없는 상태가 2.5초 이어져야 함   // 0.4.1: 화면을 연 뒤 알림 창이 늦게 뜰 때가 있어 4초 기다림
