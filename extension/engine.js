@@ -466,7 +466,7 @@
     let live = null;
     if (loc && loc.el && (s.ex || s.done)) {   // 0.4.1: 보기만 하는 단계([다음]만 누르는 단계)에는 커서 안내를 띄우지 않음
       const t = loc.el, fieldish = x => !!x && x.nodeType === 1 && (x.matches('input,textarea,.fake_inputbox') || x.getAttribute('contenteditable') === 'true');
-      const box = fieldish(t) ? t : (t.querySelector && t.querySelector('input:not([type=hidden]),.fake_inputbox'));
+      const box = fieldish(t) ? t : (t.querySelector && !(tg && tg.dlg === true) && t.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),.fake_inputbox'));   // 0.4.1: 알림 창 전체를 짚을 때 · 체크칸은 '칠 칸'으로 보지 않음
       if (box) {
         const act = document.activeElement;
         const same = act && (act === box || box.contains(act) || act.contains(box) || (!/^(INPUT|TEXTAREA)$/.test(box.tagName) && act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));   // 0.4.1: 입력칸끼리는 td로 비교하지 않음(위하고 창은 큰 td 안에 칸이 여럿이라 다른 칸을 같은 칸으로 봄)
