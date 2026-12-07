@@ -209,6 +209,18 @@
     .ls div{padding:5px 8px;border-radius:6px;cursor:pointer;display:flex;gap:7px}
     .ls div:hover{background:#f1f5f9} .ls div.on{background:#ccfbf1;font-weight:700} .ls div.dn{color:#94a3b8}
     .ls div i{font-style:normal;min-width:18px;text-align:right;color:#64748b}
+    /* 0.3.0 사이드바 */
+    .card{top:0;bottom:0;right:0;left:auto;width:min(340px,46vw);max-width:none;border-radius:0;border:0;border-left:1px solid #cbd5e1;box-shadow:-6px 0 18px rgba(15,23,42,.14);flex-direction:column;overflow:hidden}
+    .card.lf{left:0;right:auto;border-left:0;border-right:1px solid #cbd5e1;box-shadow:6px 0 18px rgba(15,23,42,.14)}
+    .card.mn{bottom:auto}
+    .card .hd{border-radius:0;cursor:default;flex:0 0 auto}
+    .card .bd{max-height:none;flex:0 0 auto;padding-top:12px}
+    .card .ft{flex:0 0 auto;border-bottom:1px solid #e2e8f0}
+    .card .lsh{padding:8px 13px 2px;font-size:11.5px;font-weight:700;color:#0f766e;flex:0 0 auto}
+    .card .ls{flex:1 1 auto;max-height:none;overflow:auto}
+    .tag{position:fixed;background:#f59e0b;color:#fff;font-weight:700;font-size:12px;line-height:18px;border-radius:9px;padding:0 7px;pointer-events:none;display:none;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+    .live{margin:8px 0 2px;padding:6px 9px;border-radius:7px;font-size:12.5px;white-space:pre-wrap}
+    .live.ok{background:#dcfce7;color:#166534} .live.bad{background:#fef3c7;color:#92400e;font-weight:700} .live.nf{background:#f1f5f9;color:#334155}
     .fab{all:unset;position:fixed;right:18px;bottom:70px;cursor:pointer;background:#0f766e;color:#fff;font:700 13px "Malgun Gothic",sans-serif;padding:9px 14px;border-radius:999px;box-shadow:0 6px 18px rgba(15,23,42,.3)}
     .fab:hover{background:#115e59} .fab.dot::after{content:"";position:absolute;right:2px;top:0;width:10px;height:10px;border-radius:50%;background:#f59e0b;border:2px solid #fff}
     .pn{position:fixed;right:18px;bottom:112px;width:360px;max-width:calc(100vw - 24px);max-height:min(74vh,640px);overflow:auto;background:#fff;color:#0f172a;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 12px 32px rgba(15,23,42,.24);font-size:13px;line-height:1.5;display:none}
@@ -229,9 +241,9 @@
   </style>
   <div class="dim"></div><div class="dim"></div><div class="dim"></div><div class="dim"></div><div class="ring"></div>
   <div class="no"><i></i></div><div class="no"><i></i></div><div class="no"><i></i></div><div class="no"><i></i></div>
-  <div class="card"></div><div class="pn"></div><button class="fab" type="button">길잡이</button><div class="toast"></div>`;
+  <div class="tag"></div><div class="card"></div><div class="pn"></div><button class="fab" type="button">길잡이</button><div class="toast"></div>`;
   const $ = s => root.querySelector(s), $$ = s => [...root.querySelectorAll(s)];
-  const dims = $$('.dim'), ring = $('.ring'), nos = $$('.no'), card = $('.card'), pn = $('.pn'), fab = $('.fab'), tst = $('.toast');
+  const dims = $$('.dim'), ring = $('.ring'), nos = $$('.no'), card = $('.card'), tag = $('.tag'), pn = $('.pn'), fab = $('.fab'), tst = $('.toast');
   const px = (e, x, y, w, h) => { e.style.left = x + 'px'; e.style.top = y + 'px'; if (w != null) { e.style.width = w + 'px'; e.style.height = h + 'px'; } };
   let toastT = 0;
   function toast(msg, ms) { tst.textContent = msg; tst.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { tst.style.display = 'none'; }, ms || 3500); }
@@ -256,10 +268,11 @@
   }
   function fmt(node, text) { node.textContent = ''; String(text || '').split(/(\[[^\]\n]{1,24}\])/).forEach(p => { if (/^\[[^\]]+\]$/.test(p)) node.appendChild(el('b', '', p.slice(1, -1))); else if (p) node.appendChild(document.createTextNode(p)); }); }
 
-  function spot(rect, dim) {
-    if (!rect) { ring.style.display = 'none'; dims.forEach(d => { d.style.display = 'none'; }); return; }
+  function spot(rect, dim, label) {
+    if (!rect) { ring.style.display = 'none'; tag.style.display = 'none'; dims.forEach(d => { d.style.display = 'none'; }); return; }
     const p = 4, x = rect.x - p, y = rect.y - p, w = rect.w + p * 2, h = rect.h + p * 2, W = innerWidth, H = innerHeight;
     ring.style.display = 'block'; px(ring, x - 3, y - 3, w, h);
+    if (label) { tag.textContent = label; tag.style.display = 'block'; px(tag, Math.max(2, x - 6), Math.max(2, y - 20)); } else tag.style.display = 'none';
     const zs = dim ? [[0, 0, W, Math.max(0, y)], [0, y + h, W, Math.max(0, H - y - h)], [0, y, Math.max(0, x), h], [x + w, y, Math.max(0, W - x - w), h]] : [];
     dims.forEach((d, i) => { const z = zs[i]; if (!z) { d.style.display = 'none'; return; } d.style.display = 'block'; px(d, z[0], z[1], z[2], z[3]); });
   }
@@ -271,7 +284,13 @@
     });
   }
   function place(rect) {
-    const cw = card.offsetWidth, ch = card.offsetHeight, W = innerWidth, H = innerHeight, m = 14;
+    const W = innerWidth, sw = card.offsetWidth || Math.min(340, W * 0.46);
+    card.style.left = ''; card.style.top = '';
+    if (rect && rect.x + rect.w > W - sw - 8 && rect.x > sw + 8) card.classList.add('lf');
+    else if (rect) card.classList.remove('lf');
+    const off = card.classList.contains('lf') ? '' : (sw + 18) + 'px'; fab.style.right = off; pn.style.right = off;   // [길잡이] 단추 · 목록이 사이드바에 가리지 않게
+    return;
+    const cw = card.offsetWidth, ch = card.offsetHeight, H = innerHeight, m = 14;
     let x, y;
     if (cardPos && cardPos.key === cardKey) { x = cardPos.x; y = cardPos.y; }
     else if (!rect) { x = W - cw - 18; y = H - ch - 118; }
@@ -287,24 +306,21 @@
   }
   // 카드 내용은 단계가 바뀔 때만 다시 만든다(매번 만들면 단추가 안 눌림)
   function showCard(m, rect) {
-    if (!m) { card.style.display = 'none'; cardKey = ''; return; }
-    const key = [m.kind, m.key, m.found, listOpen, minimized, m.mode].join('|');
+    if (!m) { card.style.display = 'none'; cardKey = ''; fab.style.right = ''; pn.style.right = ''; return; }
+    const key = [m.kind, m.key, m.found, minimized, m.mode].join('|');
     if (key !== cardKey) {
       cardKey = key; card.textContent = '';
       const hd = el('div', 'hd'); hd.appendChild(el('b', '', (m.mode === 'practice' ? '연습 · ' : '') + m.gtitle));
       if (m.n) hd.appendChild(el('span', '', m.n + ' / ' + m.total));
       const mk = (t, a) => { const b = el('button', '', t); b.type = 'button'; b.dataset.a = a; return b; };
-      if (m.kind !== 'fin') { hd.appendChild(mk(listOpen ? '안내' : '목록', 'list')); hd.appendChild(mk(minimized ? '펴기' : '접기', 'min')); }
+      if (m.kind !== 'fin') hd.appendChild(mk(minimized ? '펴기' : '접기', 'min'));
       hd.appendChild(mk('그만', 'stop')); card.appendChild(hd);
-      if (listOpen && m.steps) {
-        const ls = el('div', 'ls');
-        m.steps.forEach((s, i) => { const d = el('div', i === m.i ? 'on' : i < m.i ? 'dn' : ''); d.dataset.go = i; d.appendChild(el('i', '', (i + 1) + '.')); d.appendChild(el('span', '', s.title)); ls.appendChild(d); });
-        card.appendChild(ls);
-      } else if (!minimized) {
+      if (!minimized) {
         const bd = el('div', 'bd'); bd.appendChild(el('div', 'tt', m.title));
         if (m.ex) bd.appendChild(exBox(m.ex));
         const tx = el('div', 'tx'); fmt(tx, fillDate(m.text)); bd.appendChild(tx);
         if (m.warn) { const w = el('div', 'wn'); fmt(w, m.warn); bd.appendChild(w); }
+        bd.appendChild(el('div', 'live nf'));
         if (m.status) bd.appendChild(el('div', 'stt', m.status));
         card.appendChild(bd);
         const ft = el('div', 'ft');
@@ -312,9 +328,18 @@
         if (m.kind === 'else') ft.appendChild(mk('이 화면에서 다시 시작', 'here'));
         if (m.kind === 'fin') { if (m.nextId) { const b = mk('다음 과정: ' + m.nextTitle, 'course'); b.className = 'pri'; ft.appendChild(b); } ft.appendChild(mk('닫기', 'stop')); }
         card.appendChild(ft);
+        if (m.steps) {
+          card.appendChild(el('div', 'lsh', '단계 (눌러서 옮겨 갈 수 있습니다)'));
+          const ls = el('div', 'ls');
+          m.steps.forEach((s, i) => { const d = el('div', i === m.i ? 'on' : i < m.i ? 'dn' : ''); d.dataset.go = i; d.appendChild(el('i', '', (i < m.i ? '✓' : (i + 1) + '.'))); d.appendChild(el('span', '', s.title)); ls.appendChild(d); });
+          card.appendChild(ls);
+          setTimeout(() => { const on = ls.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }, 0);
+        }
       }
     }
-    card.style.display = 'block'; place(rect);
+    card.classList.toggle('mn', minimized);
+    const lv = card.querySelector('.live'); if (lv) { const L = m.live; lv.style.display = L ? 'block' : 'none'; if (L) { lv.className = 'live ' + L.c; lv.textContent = L.t; } }
+    card.style.display = 'flex'; place(rect);
   }
 
   function renderPanel() {
@@ -360,7 +385,7 @@
   fab.addEventListener('click', () => { panelOpen = !panelOpen; renderPanel(); });
   // 카드 옮기기(머리 줄을 끌기)
   let drag = null;
-  card.addEventListener('pointerdown', e => { const h = e.target.closest ? e.target.closest('.hd') : null; if (!h || e.target.closest('button')) return; const r = card.getBoundingClientRect(); drag = { dx: e.clientX - r.x, dy: e.clientY - r.y }; h.setPointerCapture(e.pointerId); });
+  card.addEventListener('pointerdown', e => { return; const h = e.target.closest ? e.target.closest('.hd') : null; if (!h || e.target.closest('button')) return; const r = card.getBoundingClientRect(); drag = { dx: e.clientX - r.x, dy: e.clientY - r.y }; h.setPointerCapture(e.pointerId); });
   card.addEventListener('pointermove', e => { if (!drag) return; cardPos = { key: cardKey, x: e.clientX - drag.dx, y: e.clientY - drag.dy }; place(null); });
   card.addEventListener('pointerup', () => { drag = null; });
 
@@ -404,9 +429,23 @@
     if (loc && loc.el && scrolled !== key) { scrolled = key; const r = loc.rect; if (r.y < 0 || r.y + r.h > innerHeight || r.x < 0 || r.x + r.w > innerWidth) { try { loc.el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { } } }
     const rect = loc ? loc.rect : null;
     if (rect) { lastRect = rect; lastKey = key; } else if (!tg) lastKey = key;
-    spot(minimized && !rect ? null : rect, run.mode === 'practice'); avoid(s.avoid);
+    spot(rect, false, String(run.i + 1)); avoid(s.avoid);
+    let live = null;
+    if (loc && loc.el) {
+      const t = loc.el, fieldish = x => !!x && x.nodeType === 1 && (x.matches('input,textarea,.fake_inputbox') || x.getAttribute('contenteditable') === 'true');
+      const box = fieldish(t) ? t : (t.querySelector && t.querySelector('input:not([type=hidden]),.fake_inputbox'));
+      if (box) {
+        const act = document.activeElement;
+        const same = act && (act === box || box.contains(act) || act.contains(box) || (act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));
+        const v = (box.tagName === 'INPUT' || box.tagName === 'TEXTAREA' ? box.value : boxText(box)).replace(/_/g, '').replace(/(\d{6}-?)\d{7}/, '$1*******').trim();
+        const ph = box.placeholder || ((box.querySelector && box.querySelector('.placeholder')) || {}).textContent || '';
+        if (fieldish(act) && !same && !host.contains(act)) live = { c: 'bad', t: '지금 커서는 다른 칸에 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
+        else if (v && v !== ph.trim() && !/^[-\s]*$/.test(v)) live = { c: ok ? 'ok' : 'nf', t: '지금 들어간 값: ' + v };
+        else live = { c: 'nf', t: same ? '이 칸에 커서가 있습니다. 이제 치면 됩니다.' : '아직 비어 있습니다. 주황 테두리(' + (run.i + 1) + '번) 칸을 눌러 주세요.' };
+      }
+    }
     const status = tg && !rect ? (age > 2500 ? (s.miss || "표시할 곳이 아직 화면에 보이지 않습니다. 설명대로 해 보거나 아래 '다음'을 눌러 주세요.") : '화면에서 찾는 중…') : s.done ? '하고 나면 저절로 다음으로 넘어갑니다.' : "다 했으면 아래 '다음'을 눌러 주세요.";
-    showCard(Object.assign(base, { kind: 'step', found: !!rect, title: s.title, text: (run.mode === 'practice' && s.ptext) || s.text, ex: run.mode === 'practice' ? s.ex : '', warn: s.warn, status, auto: !!s.done }), rect);
+    showCard(Object.assign(base, { kind: 'step', found: !!rect, title: s.title, text: (run.mode === 'practice' && s.ptext) || s.text, ex: run.mode === 'practice' ? s.ex : '', warn: s.warn, status, auto: !!s.done, live }), rect);
   }
 
   // ------------------------------------------------------------ 화면 구조 저장(개발용): 이름표·단추 글자·칸 위치·표의 열 이름만. 칸에 든 값은 넣지 않는다.
