@@ -441,6 +441,7 @@
     if (s.done && !ok) sawFalse = key;
     if (ok && (!run.manual || sawFalse === key) && advancing !== key) { advancing = key; go(run.i + 1, false); return; }
     const base = { key, gtitle: g.title, mode: run.mode, n: run.i + 1, total: steps.length, i: run.i, steps };
+    if (!own && s.at === 'portal' && C.site === 'smarta' && usable() && advancing !== key) { advancing = key; go(run.i + 1, false); return; }   // 0.4.1: 이미 급여 창(연습 회사)에서 시작했으면 '첫 화면에서 회사 열기' 단계는 건너뜀
     if (!own) {
       spot(null); avoid(null);
       if (document.visibilityState !== 'visible') return showCard(null);
