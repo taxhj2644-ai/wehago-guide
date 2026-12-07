@@ -124,7 +124,7 @@
     if (c.has) return !!locate(c.has);
     if (c.no) return age > 1200 && !locate(c.no);
     if (c.dlg) return tops().some(d => N(d.innerText).includes(N(c.dlg)));
-    if (c.noDlg) return age > 2500 && tops().length === 0;
+    if (c.noDlg) return age > 4000 && tops().length === 0;   // 0.4.1: 화면을 연 뒤 알림 창이 늦게 뜰 때가 있어 4초 기다림
     if (c.yearIs) return !!C.year && C.year === (c.yearIs === 'now' ? String(new Date().getFullYear()) : String(c.yearIs));
     if (c.thText) { const root = c.thText.dlg ? tops().filter(d => N(d.innerText).includes(N(c.thText.dlg))).pop() : document; if (!root) return false; const t = boxText(thField(root, c.thText.th, c.thText.n)); return new RegExp(c.thText.re).test(t); }
     if (c.fieldText) { const t = boxText(headField(c.fieldText.field)); return new RegExp(c.fieldText.re).test(t); }
@@ -448,12 +448,18 @@
       return showCard(Object.assign(base, { kind: 'else', title: s.title, text: `이 단계는 ${placeName(s)}에서 합니다. 그 화면으로 가면 안내가 이어집니다.` }));
     }
     const tg = (run.mode === 'practice' && s.ptarget) || s.target, loc = tg ? locate(tg) : null;
+    if (s.reopen && tg && tg.dlg && !loc && age > 2500 && !tops().some(d => N(d.innerText).includes(N(tg.dlg)))) {   // 0.4.1: 넣던 창이 닫혀 버렸으면(Esc · 취소) 그 창을 여는 단계로 되돌아감
+      const back = steps.findIndex(x => x.title === s.reopen);
+      if (back >= 0 && back < run.i && advancing !== key) { advancing = key; go(back, false); return; }
+    }
     if (loc && loc.el && scrolled !== key) { scrolled = key; const r = loc.rect; if (r.y < 0 || r.y + r.h > innerHeight || r.x < 0 || r.x + r.w > innerWidth) { try { loc.el.scrollIntoView({ block: 'center', inline: 'nearest' }); } catch (e) { } } }
     let rect = loc ? loc.rect : null, covered = false;
     if (rect && loc.el && loc.el.nodeType === 1) {   // 0.4.1: 다른 창(알림 · 소식 창 등)이 그 칸을 가리고 있으면 테두리를 그 창 위에 그리지 않고 먼저 닫으라고 알림
       const hit = document.elementFromPoint(rect.x + rect.w / 2, rect.y + rect.h / 2);
       if (hit && hit !== host && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0)) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
       if (covered) rect = null;
+    } else if (rect && tg && !tg.dlg && tops().length && !(loc.el && loc.el.nodeType === 1 && inDlg(loc.el))) {   // 0.4.1: 표 칸(그리드)처럼 요소가 없는 표시도, 알림 창이 떠 있으면 먼저 닫으라고
+      if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; if (covered) rect = null;
     } else coverAt = 0;
     if (rect) { lastRect = rect; lastKey = key; } else if (!tg) lastKey = key;
     spot(rect, false, String(run.i + 1)); avoid(s.avoid);
