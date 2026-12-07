@@ -186,8 +186,16 @@
     .tt{font-size:14.5px;font-weight:700;margin-bottom:5px}
     .tx{white-space:pre-wrap;word-break:keep-all}
     .tx b,.ex b,.wn b{background:#e2e8f0;border-radius:4px;padding:0 5px;font-weight:700;white-space:nowrap}
-    .ex{margin-top:8px;padding:7px 9px;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:7px;white-space:pre-wrap}
-    .ex::before{content:"연습 값  ";font-weight:700;color:#047857}
+    .ex{margin:2px 0 9px;padding:8px 10px;background:#ecfdf5;border:2px solid #10b981;border-radius:9px}
+    .ex .lb{font-size:12px;font-weight:700;color:#047857;margin-bottom:5px}
+    .ex .sq{display:flex;flex-wrap:wrap;align-items:center;gap:5px}
+    .ex .v{font-family:Consolas,"D2Coding","Malgun Gothic",monospace;font-size:16px;font-weight:700;background:#fff;color:#0f172a;border:1.5px solid #059669;border-radius:6px;padding:1px 8px;letter-spacing:.5px}
+    .ex .k{font-size:12px;font-weight:700;background:#334155;color:#fff;border-radius:5px;padding:2px 7px;box-shadow:0 2px 0 #0f172a}
+    .ex .bt{font-size:12.5px;font-weight:700;color:#1d4ed8;background:#eff6ff;border:1px solid #93c5fd;border-radius:6px;padding:1px 7px}
+    .ex .i{font-size:12.5px;color:#334155}
+    .ex .ar{color:#059669;font-weight:700}
+    .ex .nt{margin-top:6px;font-size:12px;color:#475569;white-space:pre-wrap;padding:0}
+
     .wn{margin-top:8px;padding:7px 9px;background:#fef2f2;border:1px solid #fecaca;border-radius:7px;white-space:pre-wrap}
     .wn::before{content:"주의  ";font-weight:700;color:#b91c1c}
     .stt{margin:8px 0 2px;font-size:11.5px;color:#64748b}
@@ -217,7 +225,7 @@
     .nt{padding:8px 12px 12px;color:#64748b;font-size:11.5px}
     .nt a{color:#0f766e;cursor:pointer;text-decoration:underline}
     .toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#0f172a;color:#fff;padding:9px 16px;border-radius:9px;font-size:13px;max-width:80vw;display:none}
-    @media (prefers-color-scheme:dark){.card,.pn{background:#1e293b;color:#e2e8f0;border-color:#475569}.tx b,.ex b,.wn b{background:#334155}.ex{background:#064e3b;border-color:#047857}.ex::before{color:#6ee7b7}.wn{background:#450a0a;border-color:#991b1b}.wn::before{color:#fca5a5}.ft button,.pn button.b{background:#1e293b;color:#e2e8f0;border-color:#475569}.ft button:hover,.pn button.b:hover,.ls div:hover{background:#334155}.ls div.on{background:#134e4a}.it{border-color:#334155}.it .s,.nt,.stt{color:#94a3b8}.box{background:#134e4a;border-color:#0f766e}.pn input{background:#0f172a;color:#e2e8f0;border-color:#475569}.pn .sec{color:#5eead4}}
+    @media (prefers-color-scheme:dark){.card,.pn{background:#1e293b;color:#e2e8f0;border-color:#475569}.tx b,.ex b,.wn b{background:#334155}.ex{background:#064e3b;border-color:#10b981}.ex .lb{color:#6ee7b7}.ex .v{background:#0f172a;color:#ecfdf5}.ex .i,.ex .nt{color:#cbd5e1}.ex .bt{background:#1e3a8a;color:#dbeafe;border-color:#3b82f6}.wn{background:#450a0a;border-color:#991b1b}.wn::before{color:#fca5a5}.ft button,.pn button.b{background:#1e293b;color:#e2e8f0;border-color:#475569}.ft button:hover,.pn button.b:hover,.ls div:hover{background:#334155}.ls div.on{background:#134e4a}.it{border-color:#334155}.it .s,.nt,.stt{color:#94a3b8}.box{background:#134e4a;border-color:#0f766e}.pn input{background:#0f172a;color:#e2e8f0;border-color:#475569}.pn .sec{color:#5eead4}}
   </style>
   <div class="dim"></div><div class="dim"></div><div class="dim"></div><div class="dim"></div><div class="ring"></div>
   <div class="no"><i></i></div><div class="no"><i></i></div><div class="no"><i></i></div><div class="no"><i></i></div>
@@ -228,6 +236,24 @@
   let toastT = 0;
   function toast(msg, ms) { tst.textContent = msg; tst.style.display = 'block'; clearTimeout(toastT); toastT = setTimeout(() => { tst.style.display = 'none'; }, ms || 3500); }
   // '[조회]'는 단추 모양으로, 줄바꿈은 그대로
+  const KEYS = /^(Enter|Tab|Shift\+Tab|F2|F3|F4|Esc|Space|↓|↑|←|→)$/;
+  function fillDate(s) { const d = new Date(), p = n => String(n).padStart(2, '0'); return String(s).replace(/\{Y\}/g, d.getFullYear()).replace(/\{M\}/g, p(d.getMonth() + 1)).replace(/\{D\}/g, p(d.getDate())); }
+  function exBox(ex) {
+    const box = el('div', 'ex'); box.appendChild(el('div', 'lb', '이렇게 치세요'));
+    const [seq, ...notes] = fillDate(ex).split('\n');
+    const sq = el('div', 'sq');
+    seq.split(' → ').forEach((p, i) => {
+      p = p.trim(); if (!p) return;
+      if (i) sq.appendChild(el('span', 'ar', '→'));
+      if (KEYS.test(p)) sq.appendChild(el('span', 'k', p));
+      else if (/^\[[^\]]+\]$/.test(p)) sq.appendChild(el('span', 'bt', p.slice(1, -1)));
+      else if (/^\(.*\)$/.test(p)) sq.appendChild(el('span', 'i', p.slice(1, -1)));
+      else sq.appendChild(el('span', 'v', p));
+    });
+    box.appendChild(sq);
+    if (notes.length) { const n = el('div', 'nt'); fmt(n, notes.join('\n')); box.appendChild(n); }
+    return box;
+  }
   function fmt(node, text) { node.textContent = ''; String(text || '').split(/(\[[^\]\n]{1,24}\])/).forEach(p => { if (/^\[[^\]]+\]$/.test(p)) node.appendChild(el('b', '', p.slice(1, -1))); else if (p) node.appendChild(document.createTextNode(p)); }); }
 
   function spot(rect, dim) {
@@ -276,8 +302,8 @@
         card.appendChild(ls);
       } else if (!minimized) {
         const bd = el('div', 'bd'); bd.appendChild(el('div', 'tt', m.title));
-        const tx = el('div', 'tx'); fmt(tx, m.text); bd.appendChild(tx);
-        if (m.ex) { const e = el('div', 'ex'); fmt(e, m.ex); bd.appendChild(e); }
+        if (m.ex) bd.appendChild(exBox(m.ex));
+        const tx = el('div', 'tx'); fmt(tx, fillDate(m.text)); bd.appendChild(tx);
         if (m.warn) { const w = el('div', 'wn'); fmt(w, m.warn); bd.appendChild(w); }
         if (m.status) bd.appendChild(el('div', 'stt', m.status));
         card.appendChild(bd);

@@ -7,7 +7,7 @@
 
 ## 설치 (웨일 · 크롬 · 엣지)
 
-1. 아래 [Releases]에서 `wehago-guide-0.2.1.zip`을 받아 압축을 풉니다.
+1. 아래 [Releases]에서 `wehago-guide-0.2.2.zip`을 받아 압축을 풉니다.
 2. 확장 관리 화면(`whale://extensions` 또는 `chrome://extensions`)에서 [개발자 모드]를 켭니다.
 3. [압축해제된 확장 프로그램을 로드합니다]로 풀린 `extension` 폴더를 고릅니다.
 4. 위하고 탭을 새로 고칩니다.
