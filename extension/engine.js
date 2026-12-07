@@ -128,6 +128,7 @@
     if (c.click) return ev.click === key;
     if (c.enter) return ev.enter === key;
     if (c.has) return !!locate(c.has);
+    if (c.focus) { const l = locate(c.focus), a = document.activeElement; return !!(l && l.el && a && (l.el === a || (l.el.contains && l.el.contains(a)))); }   // 0.4.1: 커서가 그 칸으로 옮겨 갔으면(앞 칸을 다 친 것)
     if (c.no) return age > 1200 && !locate(c.no);
     if (c.dlg) return tops().some(d => N(d.innerText).includes(N(c.dlg)));
     if (c.noDlg) { if (tops().length) { noDlgAt = 0; return false; } if (!noDlgAt) noDlgAt = Date.now(); return age > 4000 && Date.now() - noDlgAt > 2500; }   // 0.4.1: 창이 차례로 뜰 때 사이 틈에 넘어가지 않게, 창 없는 상태가 2.5초 이어져야 함   // 0.4.1: 화면을 연 뒤 알림 창이 늦게 뜰 때가 있어 4초 기다림
@@ -476,7 +477,8 @@
       const box = fieldish(t) ? t : (t.querySelector && !(tg && tg.dlg === true) && t.querySelector('input:not([type=hidden]):not([type=checkbox]):not([type=radio]),.fake_inputbox'));   // 0.4.1: 알림 창 전체를 짚을 때 · 체크칸은 '칠 칸'으로 보지 않음
       if (box) {
         const act = document.activeElement;
-        const same = act && (act === box || box.contains(act) || act.contains(box) || (!/^(INPUT|TEXTAREA)$/.test(box.tagName) && act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));   // 0.4.1: 입력칸끼리는 td로 비교하지 않음(위하고 창은 큰 td 안에 칸이 여럿이라 다른 칸을 같은 칸으로 봄)
+        const wrap = x => x && x.closest && x.closest('.LS_saoinput,.item_component');   // 0.4.1: 위하고 고르기 칸은 보이는 칸(fake)과 숨은 입력칸(real)이 따로 있음
+        const same = act && (act === box || box.contains(act) || act.contains(box) || (wrap(box) && wrap(box) === wrap(act)) ||(!/^(INPUT|TEXTAREA)$/.test(box.tagName) && act.closest && box.closest && act.closest('td') && act.closest('td') === box.closest('td')));   // 0.4.1: 입력칸끼리는 td로 비교하지 않음(위하고 창은 큰 td 안에 칸이 여럿이라 다른 칸을 같은 칸으로 봄)
         const v = (box.tagName === 'INPUT' || box.tagName === 'TEXTAREA' ? box.value : boxText(box)).replace(/_/g, '').replace(/(\d{6}-?)\d{7}/, '$1*******').trim();
         const ph = box.placeholder || ((box.querySelector && box.querySelector('.placeholder')) || {}).textContent || '';
         if (fieldish(act) && !same && !host.contains(act) && age < 5000) live = { c: 'nf', t: '다음은 주황 테두리(' + (run.i + 1) + '번) 칸입니다. 그 칸을 눌러 주세요.' };   // 0.4.1: 막 넘어왔을 때는 부드럽게
