@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>위하고 길잡이</title>
+<style>
+  body { width: 290px; margin: 0; padding: 14px; font: 13px/1.55 "Malgun Gothic", "맑은 고딕", sans-serif; color: #0f172a; background: #fff; }
+  h1 { font-size: 15px; margin: 0 0 2px; color: #0f766e; }
+  p { margin: 4px 0 10px; color: #475569; font-size: 12px; }
+  label { display: block; font-weight: 700; margin: 10px 0 4px; }
+  input[type=text] { width: 100%; box-sizing: border-box; padding: 6px 8px; border: 1px solid #cbd5e1; border-radius: 7px; font: inherit; }
+  .row { display: flex; gap: 8px; align-items: center; margin-top: 10px; }
+  button { cursor: pointer; padding: 6px 12px; border-radius: 7px; border: 1px solid #cbd5e1; background: #fff; font: inherit; }
+  button.pri { background: #0f766e; border-color: #0f766e; color: #fff; }
+  #msg { min-height: 18px; color: #0f766e; font-size: 12px; margin-top: 8px; }
+  small { color: #64748b; }
+  @media (prefers-color-scheme: dark) { body { background: #1e293b; color: #e2e8f0; } p, small { color: #94a3b8; } input[type=text], button { background: #0f172a; color: #e2e8f0; border-color: #475569; } h1, #msg { color: #5eead4; } }
+</style>
+</head>
+<body>
+  <h1>위하고 길잡이</h1>
+  <p>위하고 화면에 "여기를 누르세요"를 표시해 줍니다. 표시만 하고, 대신 누르거나 저장하지 않습니다.</p>
+  <div class="row"><button id="open" class="pri" type="button">안내 목록 열기</button><span id="ver"></span></div>
+  <label><input type="checkbox" id="fab"> 화면 오른쪽 아래 [길잡이] 단추 보이기</label>
+  <label for="pname">연습 회사 이름</label>
+  <input type="text" id="pname" maxlength="40">
+  <small>'처음부터 연습'은 이 이름의 회사에서만 켜집니다.</small>
+  <div class="row"><button id="save" type="button">저장</button><button id="reset" type="button">연습 기록 지우기</button></div>
+  <div id="msg"></div>
+  <script src="popup.js"></script>
+</body>
+</html>
