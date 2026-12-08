@@ -231,7 +231,7 @@
   G.push({
     id: 'stmt-biz', group: '신고 · 마감', title: '사업소득 간이지급명세서', keys: '간이지급명세서 사업소득 매월 마감', summary: '매월 사업소득 간이지급명세서를 불러와 신고서 금액과 맞추고 마감합니다.',
     steps: [...go('menu_8', 'SWHM0103'), notice('SWHM0103'),
-      { at: 'SWHM0103', title: '지급년월', text: '지급년월 칸의 오른쪽 월 숫자 부분을 누르고 돈을 준 달을 친 뒤 Enter.', ex: '(지급년월 칸의 월 숫자 누르기) → {M} → Enter', target: { field: '지급년월' }, done: { enter: true } },
+      { at: 'SWHM0103', title: '지급년월', text: '지급년월 칸의 오른쪽 월 숫자 부분을 누르고 돈을 준 달을 친 뒤 Enter.', ex: '(지급년월 칸의 월 숫자 누르기) → {M} → Enter', target: { field: '지급년월' }, done: { all: [{ enter: true }, { fieldText: { field: '지급년월', re: '\\d{4}\\.\\s*\\d{1,2}' } }] } },   // 0.4.4: Enter 만으로 넘어가 월이 빈 채로 진행됐음 — 월이 들어가야 넘어감
       { at: 'SWHM0103', title: '[새로불러오기]', text: '맨 위 줄의 [새로불러오기]를 누릅니다.\n이미 마감된 달은 합계와 [마감해제]가 보이고 다시 불러오지 않습니다.', target: { btn: '새로불러오기' }, done: { dlg: '불러 오시겠습니까' } },
       { at: 'SWHM0103', title: '불러오기 [확인]', text: "'…입력된 소득을 모두 불러 오시겠습니까?' 창에서 [확인]. 아래 표에 사람이 나오면 저절로 넘어갑니다.", target: { dlg: '불러 오시겠습니까', btn: '확인' }, done: { no: { dlg: '불러 오시겠습니까' } } },
       { at: 'SWHM0103', title: '금액 맞춰 보기', text: '소득인원·지급건수·총지급액이 사업소득자료입력, 그리고 신고서의 사업소득(A25)과 같은지 봅니다. 다르면 가산세가 나올 수 있습니다.' },
@@ -273,7 +273,7 @@
   G.push({
     id: 'stmt-etc', group: '신고 · 마감', title: '기타소득 간이지급명세서', keys: '간이지급명세서 기타소득 매월 마감', summary: '매월 기타소득 간이지급명세서를 불러와 신고서 금액과 맞추고 마감합니다.',
     steps: [...go('menu_8', 'SWHM0107'), notice('SWHM0107'),
-      { at: 'SWHM0107', title: '지급년월', text: '커서가 지급년월 칸에 있습니다. 월 두 자리를 치고 Enter.', target: { field: '지급년월' }, done: { enter: true } },
+      { at: 'SWHM0107', title: '지급년월', text: '커서가 지급년월 칸에 있습니다. 월 두 자리를 치고 Enter.', target: { field: '지급년월' }, done: { all: [{ enter: true }, { fieldText: { field: '지급년월', re: '\\d{4}\\.\\s*\\d{1,2}' } }] } },
       { at: 'SWHM0107', title: '[새로불러오기]', text: '맨 위 줄의 [새로불러오기] → "…기타소득자료입력에 입력된 소득을 모두 불러 오시겠습니까?" [확인].\n소득자마다 지급건수 · 지급총액 · 필요경비 · 소득금액 · 소득세 · 지방소득세가 한 줄씩 나옵니다.', target: { any: [{ dlg: '불러', btn: '확인' }, { btn: '새로불러오기' }] }, done: { rows: { grid: 'PaymentGrid', min: 1 } } },
       { at: 'SWHM0107', title: '금액 맞춰 보기', text: '지급총액 · 소득세가 기타소득자료입력, 그리고 신고서의 기타소득(A59 등)과 같은지 봅니다.', target: { grid: 'PaymentGrid' } },
       { at: 'SWHM0107', title: '[마감]', text: '[마감] → 유의사항 안내 창 [확인(enter)] → "마감이 완료되었습니다." [확인]. 단추가 [마감해제]로 바뀝니다.', target: { any: [{ dlg: '마감이 완료', btn: '확인' }, { dlg: '유의사항', btn: '확인' }, { btn: '마감' }] }, done: { all: [{ has: { btn: '마감해제' } }, { noDlg: true }] } },
