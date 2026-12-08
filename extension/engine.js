@@ -465,7 +465,9 @@
     if (rect && loc.el && loc.el.nodeType === 1) {   // 0.4.1: 다른 창(알림 · 소식 창 등)이 그 칸을 가리고 있으면 테두리를 그 창 위에 그리지 않고 먼저 닫으라고 알림
       const hit = document.elementFromPoint(rect.x + rect.w / 2, rect.y + rect.h / 2);
       const dlgBlock = !tg.dlg && tops().length && !inDlg(loc.el);   // 알림 창이 떠 있는데 표시할 곳이 그 창 밖이면 먼저 창을 닫아야 함
-      if (dlgBlock || (hit && hit !== host && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0))) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
+      const cell = e => e && e.closest && e.closest('td,th');   // 0.4.12: 같은 표 칸 안(선택 단추 사이 빈 곳 등)을 짚었으면 가린 것이 아님 — 취득신고서 '취득월납부' 칸에서 잘못 '다른 창이 가리고 있습니다'가 떴음
+      const sameCell = hit && cell(hit) && cell(hit) === cell(loc.el);
+      if (dlgBlock || (hit && hit !== host && !sameCell && !loc.el.contains(hit) && !hit.contains(loc.el) && rect.x + rect.w / 2 < innerWidth - (card.offsetWidth || 0))) { if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; } else coverAt = 0;
       if (covered) rect = null;
     } else if (rect && tg && !tg.dlg && tops().length && !(loc.el && loc.el.nodeType === 1 && inDlg(loc.el))) {   // 0.4.1: 표 칸(그리드)처럼 요소가 없는 표시도, 알림 창이 떠 있으면 먼저 닫으라고
       if (!coverAt) coverAt = Date.now(); covered = Date.now() - coverAt > 700; if (covered) rect = null;
