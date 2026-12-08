@@ -66,7 +66,8 @@
   function thField(root, label, n, k) {   // 표 모양 입력 화면: th(이름) 옆 td의 n번째 칸
     const th = [...root.querySelectorAll('th')].filter(x => vis(x) && N(x.innerText.replace(/참조항목|필수입력|필수/g, '')) === N(label))[k || 0]; if (!th) return null;
     const td = th.nextElementSibling; if (!td) return th; if (n === 'all') return td;   // 칸 여러 개를 한꺼번에 표시(전화번호 세 칸 등)
-    const bs = [...td.querySelectorAll('.fake_inputbox,input:not([type=hidden])')].filter(vis);
+    const bs = [];   // 0.4.2: 칸이 옆 td로 나뉜 줄(일용직 주민번호: 내외 td + 번호 td)도 다음 th 전까지 이어서 셈
+    for (let c = td; c && c.tagName !== 'TH'; c = c.nextElementSibling) bs.push(...[...c.querySelectorAll('.fake_inputbox,input:not([type=hidden])')].filter(vis));
     return bs[n || 0] || td;
   }
   function ymDivs() {   // 신고서 머리의 '2026 년 [월]' 칸들(급여계산기 wehago-tax.js와 같은 규칙)
