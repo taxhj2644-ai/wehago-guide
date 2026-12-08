@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "위하고 길잡이",
-  "version": "0.4.5",
+  "version": "0.4.6",
   "description": "위하고 화면 위에 '여기를 누르세요 · 여기에 넣으세요'를 표시해 주는 업무 안내. 표시만 하고, 대신 누르거나 입력하거나 저장하지 않습니다.",
   "permissions": [
     "storage",
@@ -31,9 +31,6 @@
       "run_at": "document_idle"
     }
   ],
-  "action": {
-    "default_title": "위하고 길잡이"
-  },
   "side_panel": {
     "default_path": "sidebar.html"
   },
