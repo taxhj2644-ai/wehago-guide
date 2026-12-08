@@ -32,9 +32,9 @@
     if (v.status) bd.appendChild(el('div', 'stt', v.status));
     box.appendChild(bd);
     const ft = el('div', 'ft');
-    if (v.kind === 'step') { const p = btn('이전', () => cmd('prev')); if (!v.i) p.disabled = true; ft.appendChild(p); ft.appendChild(btn(v.i === v.total - 1 ? '끝내기' : '다음', () => cmd('next'), v.auto ? '' : 'pri')); }
+    if (v.kind === 'step') { const p = btn('이전', () => cmd('prev')); if (!v.i) p.disabled = true; ft.appendChild(p); ft.appendChild(btn(v.i === v.total - 1 ? '다 했어요' : '다음', () => cmd('next'), v.auto ? '' : 'pri')); }
     if (v.kind === 'else') ft.appendChild(btn('이 화면에서 다시 시작', () => cmd('here')));
-    if (v.kind === 'fin') { if (v.nextId) ft.appendChild(btn('다음 과정: ' + v.nextTitle, () => cmd('course'), 'pri')); ft.appendChild(btn('닫기', () => cmd('stop'))); }
+    if (v.kind === 'fin') { if (v.nextId) ft.appendChild(btn('다음 과정: ' + v.nextTitle, () => cmd('course'), 'pri')); ft.appendChild(btn('안내 닫기', () => cmd('stop'))); }
     box.appendChild(ft);
     if (v.steps) { box.appendChild(el('div', 'lsh', '단계 (눌러서 옮겨 갈 수 있습니다)')); const ls = el('div', 'ls'); v.steps.forEach((t, i) => { const d = el('div', i === v.i ? 'on' : i < v.i ? 'dn' : ''); d.appendChild(el('i', '', i < v.i ? '✓' : (i + 1) + '.')); d.appendChild(el('span', '', t)); d.onclick = () => cmd('go', { i }); ls.appendChild(d); }); box.appendChild(ls); setTimeout(() => { const on = ls.querySelector('.on'); if (on) on.scrollIntoView({ block: 'nearest' }); }, 0); }
     return box;

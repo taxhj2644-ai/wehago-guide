@@ -353,9 +353,9 @@
         if (m.status) bd.appendChild(el('div', 'stt', m.status));
         card.appendChild(bd);
         const ft = el('div', 'ft');
-        if (m.kind === 'step') { const p = mk('이전', 'prev'); if (m.i === 0) p.disabled = true; ft.appendChild(p); const nx = mk(m.i === m.total - 1 ? '끝내기' : '다음', 'next'); if (!m.auto) nx.className = 'pri'; ft.appendChild(nx); }
+        if (m.kind === 'step') { const p = mk('이전', 'prev'); if (m.i === 0) p.disabled = true; ft.appendChild(p); const nx = mk(m.i === m.total - 1 ? '다 했어요' : '다음', 'next'); if (!m.auto) nx.className = 'pri'; ft.appendChild(nx); }
         if (m.kind === 'else') ft.appendChild(mk('이 화면에서 다시 시작', 'here'));
-        if (m.kind === 'fin') { if (m.nextId) { const b = mk('다음 과정: ' + m.nextTitle, 'course'); b.className = 'pri'; ft.appendChild(b); } ft.appendChild(mk('닫기', 'stop')); }
+        if (m.kind === 'fin') { if (m.nextId) { const b = mk('다음 과정: ' + m.nextTitle, 'course'); b.className = 'pri'; ft.appendChild(b); } ft.appendChild(mk('안내 닫기', 'stop')); }
         card.appendChild(ft);
         if (m.steps) {
           card.appendChild(el('div', 'lsh', '단계 (눌러서 옮겨 갈 수 있습니다)'));
