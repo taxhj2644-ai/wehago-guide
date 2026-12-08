@@ -333,7 +333,7 @@
       { at: 'portal', title: '⑩ 기수 · 회계기간', text: '회계기간이 {Y}.01.01 ~ {Y}.12.31 이고, 맨 오른쪽 \'기\' 앞 칸이 1 인지 봅니다(개업일을 넣으면 저절로 1이 들어갑니다). 비어 있으면 1 을 넣습니다. 확인했으면 [다음].', target: { dlg: '수임처 신규생성', th: '기수 회계기간', n: 'all' } },
       { at: 'portal', title: '⑪ 인사연도', text: '인사연도가 {Y} 인지 봅니다. 확인했으면 [다음].\n그 밖의 칸(종사업자번호 · 업태 · 업종 직접 입력 등)은 비워 둬도 됩니다. 신고에 필요한 정보만 넣으면 됩니다.', target: { dlg: '수임처 신규생성', th: '인사연도' } },
       { at: 'portal', title: "⑫ 'AI 수임등록'은 체크하지 않기", text: "맨 아래 'AI 수임등록 진행하기'는 체크하지 않습니다. 체크하면 홈택스 수임동의 안내 문자가 실제로 나갑니다.\n수신자 정보(성명 · 연락처 · 대표자 주민번호)도 비워 둡니다. 확인했으면 [다음].", warn: '연습 회사에서 이 칸을 체크하면 실제 문자 발송과 홈택스 수임등록이 진행됩니다. 절대 체크하지 마세요.', avoid: [{ t: { text: 'AI 수임등록 진행하기' }, label: '체크하지 않기' }] },   // 0.4.1: 주황 테두리는 '여기를 하세요'라는 뜻이라, 누르면 안 되는 칸에는 두르지 않고 '체크하지 않기' 표시만
-      { at: 'portal', title: '⑬ [수임처 생성]', text: '다 넣었으면 [수임처 생성]을 누릅니다. 목록에 내 연습 회사가 생깁니다.\n잘못 만들었으면 지우지 말고 선임에게 알려 주세요.', target: { dlg: '수임처 신규생성', btn: '수임처 생성' }, done: { all: [{ click: true }, { no: { dlg: '수임처 신규생성' } }] } },   // 0.4.1: [취소]로 닫은 것을 '만들었다'로 보지 않게, [수임처 생성]을 누르고 창이 닫혀야 넘어감
+      { at: 'portal', title: '⑬ [수임처 생성]', text: '다 넣었으면 [수임처 생성]을 누르고, 수임처 생성 완료 창이 뜨면 [확인]. 목록에 내 연습 회사가 생깁니다.\n잘못 만들었으면 지우지 말고 선임에게 알려 주세요.', target: { any: [{ dlg: '생성 완료', btn: '확인' }, { dlg: '수임처 신규생성', btn: '수임처 생성' }] }, done: { all: [{ click: true }, { no: { dlg: '수임처 신규생성' } }] } },   // 0.4.1: [취소]로 닫은 것을 '만들었다'로 보지 않게, [수임처 생성]을 누르고 창이 닫혀야 넘어감
       { at: 'portal', title: '끝', text: "연습 회사가 생겼습니다. 이제 '회사 열고 연도(기수) 고르기' 안내로 [급여] 창을 엽니다.\n급여 창의 전체메뉴 → 기초정보관리 → 회사등록(급여)에서 주소 · 전화번호 · 법인등록번호가 들어와 있는지 한 번 확인해 두세요. 비어 있으면 거기서 채우고 [저장]합니다." },
     ],
     outro: '연습 회사를 만들었습니다. 다음은 회사 열고 연도 고르기입니다.',
@@ -342,5 +342,5 @@
   globalThis.WG_GUIDES = G;
   globalThis.WG_SCREENS = SCREENS;
   // 처음 배우는 순서(연습)
-  globalThis.WG_COURSE = ['make-company', 'year', 'emp-new', 'ins-get', 'pay', 'emp-retire', 'retire-settle', 'ins-loss', 'daily', 'biz', 'etc', 'intdiv', 'wonchun', 'local', 'stmt-biz', 'stmt-daily', 'stmt-etc', 'review', 'efile'];
+  globalThis.WG_COURSE = ['make-company', 'year', 'emp-new', 'ins-get', 'pay', 'emp-retire', 'retire-settle', 'ins-loss', 'daily', 'biz', 'stmt-biz', 'etc', 'intdiv', 'wonchun', 'local', 'stmt-daily', 'stmt-etc', 'review', 'efile'];
 })();
